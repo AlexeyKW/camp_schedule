@@ -1,0 +1,581 @@
+/* Camp Schedule Widget — embeddable, scoped under .camp-schedule */
+
+.camp-schedule,
+.camp-schedule__overlay {
+  --cs-bg: #f8f9fb;
+  --cs-surface: #ffffff;
+  --cs-border: #e2e6ed;
+  --cs-text: #1a1d26;
+  --cs-text-muted: #6b7280;
+  --cs-accent: #3b5bdb;
+  --cs-accent-hover: #2f4ac0;
+  --cs-danger: #e03131;
+  --cs-radius: 10px;
+  --cs-hour-height: 56px;
+  --cs-time-width: 52px;
+  --cs-day-min-width: 160px;
+
+  /* Category colors */
+  --cs-cat-sport: #2f9e44;
+  --cs-cat-sport-bg: #d3f9d8;
+  --cs-cat-excursion: #1971c2;
+  --cs-cat-excursion-bg: #d0ebff;
+  --cs-cat-food: #e67700;
+  --cs-cat-food-bg: #fff3bf;
+  --cs-cat-education: #7048e8;
+  --cs-cat-education-bg: #e5dbff;
+  --cs-cat-interactive: #0c8599;
+  --cs-cat-interactive-bg: #c3fae8;
+}
+
+.camp-schedule {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-size: 14px;
+  color: var(--cs-text);
+  background: var(--cs-bg);
+  border-radius: var(--cs-radius);
+  border: 1px solid var(--cs-border);
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.camp-schedule *,
+.camp-schedule *::before,
+.camp-schedule *::after {
+  box-sizing: border-box;
+}
+
+/* Toolbar */
+.camp-schedule__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  background: var(--cs-surface);
+  border-bottom: 1px solid var(--cs-border);
+}
+
+.camp-schedule__toolbar-title {
+  font-weight: 600;
+  font-size: 15px;
+  margin-right: auto;
+}
+
+.camp-schedule__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 10px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.camp-schedule__badge--view {
+  background: #e7f5ff;
+  color: #1864ab;
+}
+
+.camp-schedule__badge--admin {
+  background: #fff0f6;
+  color: #c2255c;
+}
+
+.camp-schedule__save-status {
+  font-size: 12px;
+  color: var(--cs-text-muted);
+}
+
+.camp-schedule__save-status--saving {
+  color: #e67700;
+}
+
+.camp-schedule__save-status--saved {
+  color: #2f9e44;
+}
+
+.camp-schedule__save-status--error {
+  color: var(--cs-danger);
+}
+
+.camp-schedule--loading,
+.camp-schedule--error {
+  padding: 40px 20px;
+  text-align: center;
+  color: #6b7280;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background: #f8f9fb;
+  border: 1px solid #e2e6ed;
+  border-radius: 10px;
+}
+
+.camp-schedule--error {
+  color: #e03131;
+}
+
+.camp-schedule__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border: 1px solid var(--cs-border);
+  border-radius: 6px;
+  background: var(--cs-surface);
+  color: var(--cs-text);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.camp-schedule__btn:hover {
+  background: var(--cs-bg);
+  border-color: #c5cad3;
+}
+
+.camp-schedule__btn--primary {
+  background: var(--cs-accent);
+  border-color: var(--cs-accent);
+  color: #fff;
+}
+
+.camp-schedule__btn--primary:hover {
+  background: var(--cs-accent-hover);
+  border-color: var(--cs-accent-hover);
+}
+
+.camp-schedule__btn--danger {
+  color: var(--cs-danger);
+  border-color: #ffc9c9;
+}
+
+.camp-schedule__btn--danger:hover {
+  background: #fff5f5;
+}
+
+/* Legend */
+.camp-schedule__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  padding: 10px 16px;
+  background: var(--cs-surface);
+  border-bottom: 1px solid var(--cs-border);
+}
+
+.camp-schedule__legend-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--cs-text-muted);
+}
+
+.camp-schedule__legend-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  flex-shrink: 0;
+}
+
+/* Grid wrapper */
+.camp-schedule__grid-wrap {
+  overflow-x: auto;
+  overflow-y: auto;
+  max-height: 75vh;
+}
+
+.camp-schedule__grid {
+  display: grid;
+  min-width: max-content;
+}
+
+/* Header row */
+.camp-schedule__header {
+  display: contents;
+}
+
+.camp-schedule__time-corner {
+  position: sticky;
+  top: 0;
+  left: 0;
+  z-index: 3;
+  background: var(--cs-surface);
+  border-bottom: 1px solid var(--cs-border);
+  border-right: 1px solid var(--cs-border);
+  min-width: var(--cs-time-width);
+}
+
+.camp-schedule__day-header {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--cs-surface);
+  border-bottom: 1px solid var(--cs-border);
+  border-right: 1px solid var(--cs-border);
+  padding: 10px 8px;
+  text-align: center;
+  min-width: var(--cs-day-min-width);
+}
+
+.camp-schedule__day-header:last-child {
+  border-right: none;
+}
+
+.camp-schedule__day-name {
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.camp-schedule__day-date {
+  font-size: 12px;
+  color: var(--cs-text-muted);
+  margin-top: 2px;
+}
+
+.camp-schedule__day-header--editable .camp-schedule__day-date {
+  cursor: pointer;
+}
+
+.camp-schedule__day-header--editable .camp-schedule__day-date:hover {
+  color: var(--cs-accent);
+}
+
+.camp-schedule__day-date--placeholder {
+  font-style: italic;
+  opacity: 0.6;
+}
+
+.camp-schedule__day-header--editable .camp-schedule__day-name {
+  cursor: pointer;
+}
+
+.camp-schedule__day-header--editable .camp-schedule__day-name:hover {
+  color: var(--cs-accent);
+}
+
+/* Body */
+.camp-schedule__body {
+  display: contents;
+}
+
+.camp-schedule__time-col {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background: var(--cs-surface);
+  border-right: 1px solid var(--cs-border);
+  min-width: var(--cs-time-width);
+}
+
+.camp-schedule__time-label {
+  height: var(--cs-hour-height);
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-end;
+  padding: 4px 8px 0 0;
+  font-size: 11px;
+  color: var(--cs-text-muted);
+  border-bottom: 1px solid var(--cs-border);
+  user-select: none;
+}
+
+.camp-schedule__time-label:last-child {
+  border-bottom: none;
+}
+
+.camp-schedule__day-col {
+  position: relative;
+  border-right: 1px solid var(--cs-border);
+  min-width: var(--cs-day-min-width);
+}
+
+.camp-schedule__day-col:last-child {
+  border-right: none;
+}
+
+.camp-schedule__hour-line {
+  height: var(--cs-hour-height);
+  border-bottom: 1px solid var(--cs-border);
+  position: relative;
+}
+
+.camp-schedule__hour-line--half {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  border-bottom: 1px dashed #eef0f4;
+  pointer-events: none;
+}
+
+.camp-schedule__day-col--admin {
+  cursor: crosshair;
+}
+
+.camp-schedule__day-col--admin .camp-schedule__hour-line:hover {
+  background: rgba(59, 91, 219, 0.04);
+}
+
+/* Events */
+.camp-schedule__event {
+  position: absolute;
+  left: 4px;
+  right: 4px;
+  border-radius: 6px;
+  padding: 6px 8px;
+  overflow: hidden;
+  font-size: 12px;
+  line-height: 1.35;
+  border-left: 3px solid;
+  z-index: 1;
+  transition: box-shadow 0.15s, transform 0.1s;
+}
+
+.camp-schedule__event--view {
+  cursor: default;
+}
+
+.camp-schedule__event--admin {
+  cursor: pointer;
+}
+
+.camp-schedule__event--admin:hover {
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+  z-index: 2;
+}
+
+.camp-schedule__event--cat-sport {
+  background: var(--cs-cat-sport-bg);
+  border-left-color: var(--cs-cat-sport);
+}
+
+.camp-schedule__event--cat-excursion {
+  background: var(--cs-cat-excursion-bg);
+  border-left-color: var(--cs-cat-excursion);
+}
+
+.camp-schedule__event--cat-food {
+  background: var(--cs-cat-food-bg);
+  border-left-color: var(--cs-cat-food);
+}
+
+.camp-schedule__event--cat-education {
+  background: var(--cs-cat-education-bg);
+  border-left-color: var(--cs-cat-education);
+}
+
+.camp-schedule__event--cat-interactive {
+  background: var(--cs-cat-interactive-bg);
+  border-left-color: var(--cs-cat-interactive);
+}
+
+.camp-schedule__event-time {
+  font-weight: 600;
+  font-size: 11px;
+  opacity: 0.85;
+}
+
+.camp-schedule__event-title {
+  font-weight: 600;
+  margin-top: 2px;
+  word-break: break-word;
+}
+
+.camp-schedule__event-presenter {
+  color: var(--cs-text-muted);
+  margin-top: 2px;
+  font-size: 11px;
+}
+
+.camp-schedule__event-note {
+  margin-top: 3px;
+  font-size: 11px;
+  font-style: italic;
+  opacity: 0.8;
+}
+
+/* Resize handle (admin) */
+.camp-schedule__resize-handle {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 6px;
+  cursor: ns-resize;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+
+.camp-schedule__event--admin:hover .camp-schedule__resize-handle {
+  opacity: 1;
+  background: linear-gradient(transparent, rgba(0, 0, 0, 0.08));
+}
+
+/* Modal */
+.camp-schedule__overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10000;
+  padding: 16px;
+  animation: cs-fade-in 0.15s ease;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-size: 14px;
+  color: var(--cs-text);
+}
+
+.camp-schedule__modal {
+  background: #ffffff;
+  background: var(--cs-surface);
+  border-radius: 12px;
+  width: 100%;
+  max-width: 440px;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+  animation: cs-slide-up 0.2s ease;
+  position: relative;
+  z-index: 1;
+}
+
+@keyframes cs-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes cs-slide-up {
+  from { transform: translateY(12px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+.camp-schedule__modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--cs-border);
+  background: #ffffff;
+  background: var(--cs-surface);
+}
+
+.camp-schedule__modal-title {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.camp-schedule__modal-close {
+  background: none;
+  border: none;
+  font-size: 22px;
+  line-height: 1;
+  color: var(--cs-text-muted);
+  cursor: pointer;
+  padding: 4px;
+  border-radius: 4px;
+}
+
+.camp-schedule__modal-close:hover {
+  background: var(--cs-bg);
+  color: var(--cs-text);
+}
+
+.camp-schedule__modal-body {
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  background: #ffffff;
+  background: var(--cs-surface);
+}
+
+.camp-schedule__field label {
+  display: block;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--cs-text-muted);
+  margin-bottom: 4px;
+}
+
+.camp-schedule__field input,
+.camp-schedule__field select,
+.camp-schedule__field textarea {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--cs-border);
+  border-radius: 6px;
+  font-size: 14px;
+  font-family: inherit;
+  color: var(--cs-text);
+  background: var(--cs-surface);
+  transition: border-color 0.15s;
+}
+
+.camp-schedule__field input:focus,
+.camp-schedule__field select:focus,
+.camp-schedule__field textarea:focus {
+  outline: none;
+  border-color: var(--cs-accent);
+  box-shadow: 0 0 0 3px rgba(59, 91, 219, 0.12);
+}
+
+.camp-schedule__field textarea {
+  resize: vertical;
+  min-height: 60px;
+}
+
+.camp-schedule__field-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.camp-schedule__modal-footer {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+  padding: 14px 20px;
+  border-top: 1px solid var(--cs-border);
+  background: #ffffff;
+  background: var(--cs-surface);
+}
+
+.camp-schedule__modal-footer--split {
+  justify-content: space-between;
+}
+
+/* Day edit inline */
+.camp-schedule__day-edit-input {
+  width: 100%;
+  padding: 4px 6px;
+  border: 1px solid var(--cs-accent);
+  border-radius: 4px;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: center;
+  font-family: inherit;
+}
+
+/* Empty state */
+.camp-schedule__empty-hint {
+  padding: 24px;
+  text-align: center;
+  color: var(--cs-text-muted);
+  font-size: 13px;
+}
+
+/* Responsive */
+@media (max-width: 600px) {
+  .camp-schedule {
+    --cs-day-min-width: 130px;
+    --cs-hour-height: 48px;
+  }
+
+  .camp-schedule__field-row {
+    grid-template-columns: 1fr;
+  }
+}

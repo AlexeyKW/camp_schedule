@@ -1,0 +1,19 @@
+[Unit]
+Description=Camp Schedule API (schedule.json)
+After=network.target
+
+[Service]
+Type=simple
+User=camp-schedule
+Group=camp-schedule
+WorkingDirectory=/var/www/camp-schedule
+Environment=SCHEDULE_HOST=127.0.0.1
+Environment=SCHEDULE_PORT=8765
+Environment=SCHEDULE_DATA_FILE=/var/www/camp-schedule/schedule.json
+Environment=SCHEDULE_API_ONLY=1
+ExecStart=/usr/bin/python3 /var/www/camp-schedule/server.py
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

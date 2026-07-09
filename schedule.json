@@ -1,0 +1,152 @@
+{
+  "days": [
+    {
+      "name": "Среда",
+      "date": "19 июля"
+    },
+    {
+      "name": "Четверг",
+      "date": "20 июля"
+    },
+    {
+      "name": "Пятница",
+      "date": "21 июля"
+    },
+    {
+      "name": "Суббота",
+      "date": "22 июля"
+    }
+  ],
+  "events": [
+    {
+      "id": "ev1",
+      "dayIndex": 0,
+      "startTime": "09:00",
+      "endTime": "09:45",
+      "title": "Зарядка",
+      "presenter": "",
+      "note": "",
+      "category": "sport"
+    },
+    {
+      "id": "ev2",
+      "dayIndex": 0,
+      "startTime": "10:30",
+      "endTime": "15:00",
+      "title": "Экскурсия",
+      "presenter": "",
+      "note": "",
+      "category": "excursion"
+    },
+    {
+      "id": "ev5",
+      "dayIndex": 1,
+      "startTime": "16:00",
+      "endTime": "18:30",
+      "title": "Призыв фекадемона",
+      "presenter": "Оргкомитет",
+      "note": "",
+      "category": "interactive"
+    },
+    {
+      "id": "ev_mrdnos98_1syvc",
+      "dayIndex": 0,
+      "startTime": "09:45",
+      "endTime": "10:30",
+      "title": "Завтрак",
+      "presenter": "",
+      "note": "",
+      "category": "food"
+    },
+    {
+      "id": "ev_mrdnp4fk_n6zhi",
+      "dayIndex": 1,
+      "startTime": "09:45",
+      "endTime": "10:30",
+      "title": "Завтрак",
+      "presenter": "",
+      "note": "",
+      "category": "food"
+    },
+    {
+      "id": "ev_mrdnpy4d_mu2kk",
+      "dayIndex": 1,
+      "startTime": "09:00",
+      "endTime": "09:45",
+      "title": "Зарядка",
+      "presenter": "",
+      "note": "",
+      "category": "sport"
+    },
+    {
+      "id": "ev_mrdnqawu_3abad",
+      "dayIndex": 2,
+      "startTime": "09:00",
+      "endTime": "09:45",
+      "title": "Зарядка",
+      "presenter": "",
+      "note": "",
+      "category": "sport"
+    },
+    {
+      "id": "ev_mrdnqn5z_srtb7",
+      "dayIndex": 3,
+      "startTime": "09:00",
+      "endTime": "09:45",
+      "title": "Зарядка",
+      "presenter": "",
+      "note": "",
+      "category": "food"
+    },
+    {
+      "id": "ev_mrdnqxtf_0ucun",
+      "dayIndex": 2,
+      "startTime": "09:45",
+      "endTime": "10:30",
+      "title": "Завтрак",
+      "presenter": "",
+      "note": "",
+      "category": "food"
+    },
+    {
+      "id": "ev_mrdnr9f5_jzml3",
+      "dayIndex": 3,
+      "startTime": "09:45",
+      "endTime": "10:30",
+      "title": "Завтрак",
+      "presenter": "",
+      "note": "",
+      "category": "food"
+    },
+    {
+      "id": "ev_mrdnroyx_4dzrk",
+      "dayIndex": 1,
+      "startTime": "10:30",
+      "endTime": "15:00",
+      "title": "Экскурсия",
+      "presenter": "",
+      "note": "",
+      "category": "excursion"
+    },
+    {
+      "id": "ev_mrdns6aj_koikm",
+      "dayIndex": 2,
+      "startTime": "10:30",
+      "endTime": "15:00",
+      "title": "Экскурсия",
+      "presenter": "",
+      "note": "",
+      "category": "excursion"
+    },
+    {
+      "id": "ev_mrdnsh0g_lov8c",
+      "dayIndex": 3,
+      "startTime": "10:30",
+      "endTime": "15:00",
+      "title": "Экскурсия",
+      "presenter": "",
+      "note": "",
+      "category": "excursion"
+    }
+  ]
+}

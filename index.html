@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Расписание мероприятий — AltAI Camp</title>
+  <link rel="stylesheet" href="schedule-widget.css">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #eef1f6;
+      color: #1a1d26;
+      min-height: 100vh;
+    }
+    .page-header {
+      text-align: center;
+      padding: 32px 16px 16px;
+    }
+    .page-header h1 {
+      font-size: 24px;
+      font-weight: 700;
+    }
+    .page-header p {
+      color: #6b7280;
+      margin-top: 6px;
+      font-size: 14px;
+    }
+    .mode-switch {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      padding: 16px;
+    }
+    .mode-switch button {
+      padding: 8px 20px;
+      border: 2px solid #3b5bdb;
+      border-radius: 8px;
+      background: #fff;
+      color: #3b5bdb;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .mode-switch button.active {
+      background: #3b5bdb;
+      color: #fff;
+    }
+    .widget-container {
+      max-width: 1200px;
+      margin: 0 auto 40px;
+      padding: 0 16px;
+    }
+    .embed-code {
+      max-width: 1200px;
+      margin: 0 auto 40px;
+      padding: 0 16px;
+    }
+    .embed-code details {
+      background: #fff;
+      border: 1px solid #e2e6ed;
+      border-radius: 10px;
+      padding: 16px 20px;
+    }
+    .embed-code summary {
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 14px;
+    }
+    .embed-code pre {
+      margin-top: 12px;
+      padding: 14px;
+      background: #f8f9fb;
+      border-radius: 6px;
+      font-size: 13px;
+      overflow-x: auto;
+      line-height: 1.5;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="page-header">
+    <h1>Расписание мероприятий</h1>
+    <p>Виджет для встраивания на сайт — 4 дня (9:00–23:00). Данные хранятся в <code>schedule.json</code></p>
+  </div>
+
+  <div class="mode-switch">
+    <button id="btn-view" class="active" onclick="switchMode('view')">Просмотр</button>
+    <button id="btn-admin" onclick="switchMode('admin')">Админка</button>
+  </div>
+
+  <div class="widget-container">
+    <div id="schedule"></div>
+  </div>
+
+  <div class="embed-code">
+    <details>
+      <summary>Как встроить на сайт</summary>
+      <pre>&lt;!-- Подключите стили и скрипт --&gt;
+&lt;link rel="stylesheet" href="schedule-widget.css"&gt;
+&lt;script src="schedule-widget.js"&gt;&lt;/script&gt;
+
+&lt;div id="camp-schedule"&gt;&lt;/div&gt;
+
+&lt;script&gt;
+  // Данные загружаются и сохраняются в schedule.json через API сервера
+  CampSchedule.init('#camp-schedule', {
+    mode: 'view',
+    days: 4,
+    dataUrl: '/api/schedule'
+  });
+
+  // Админка на отдельной странице
+  CampSchedule.init('#camp-schedule', {
+    mode: 'admin',
+    days: 4,
+    dataUrl: '/api/schedule'
+  });
+&lt;/script&gt;
+
+Запуск локального сервера:
+  python server.py
+  Откройте http://127.0.0.1:8765/</pre>
+    </details>
+  </div>
+
+  <script src="schedule-widget.js"></script>
+  <script>
+    var instance = null;
+
+    // Резервные данные, если сервер недоступен
+    var FALLBACK_DATA = {
+      days: [
+        { name: 'Среда',   date: '19 июля' },
+        { name: 'Четверг', date: '20 июля' },
+        { name: 'Пятница', date: '21 июля' },
+        { name: 'Суббота', date: '22 июля' }
+      ],
+      events: []
+    };
+
+    function switchMode(mode) {
+      document.getElementById('btn-view').classList.toggle('active', mode === 'view');
+      document.getElementById('btn-admin').classList.toggle('active', mode === 'admin');
+
+      var data = instance ? instance.getData() : null;
+      instance = CampSchedule.init('#schedule', {
+        mode: mode,
+        days: 4,
+        dataUrl: '/api/schedule',
+        initialData: FALLBACK_DATA,
+        data: data
+      });
+    }
+
+    switchMode('view');
+  </script>
+</body>
+</html>
