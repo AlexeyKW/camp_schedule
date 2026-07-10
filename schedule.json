@@ -131,12 +131,12 @@
     {
       "id": "ev_mrdns6aj_koikm",
       "dayIndex": 2,
-      "startTime": "10:30",
-      "endTime": "15:00",
-      "title": "Экскурсия",
-      "presenter": "",
+      "startTime": "11:30",
+      "endTime": "12:30",
+      "title": "Занятие по импровизации",
+      "presenter": "Ольга Соколова",
       "note": "",
-      "category": "excursion"
+      "category": "education"
     },
     {
       "id": "ev_mrdnsh0g_lov8c",
@@ -147,6 +147,186 @@
       "presenter": "",
       "note": "",
       "category": "excursion"
+    },
+    {
+      "id": "ev_mrezj3ms_1c3fq",
+      "dayIndex": 0,
+      "startTime": "18:15",
+      "endTime": "19:15",
+      "title": "Лекция к хакатону",
+      "presenter": "Виктория Кондрашук",
+      "note": "",
+      "category": "education"
+    },
+    {
+      "id": "ev_mrezjokc_qkmeo",
+      "dayIndex": 0,
+      "startTime": "19:15",
+      "endTime": "20:30",
+      "title": "Вайбкодинг",
+      "presenter": "Павел Кикин, Алексей Колесников",
+      "note": "",
+      "category": "education"
+    },
+    {
+      "id": "ev_mrezki3c_3wjfr",
+      "dayIndex": 1,
+      "startTime": "19:15",
+      "endTime": "20:30",
+      "title": "Вайбкодинг",
+      "presenter": "Павел Кикин, Алексей Колесников",
+      "note": "",
+      "category": "education"
+    },
+    {
+      "id": "ev_mrezlth6_5n749",
+      "dayIndex": 1,
+      "startTime": "20:30",
+      "endTime": "21:00",
+      "title": "Агентное обучение",
+      "presenter": "Валентин Малых",
+      "note": "",
+      "category": "education"
+    },
+    {
+      "id": "ev_mrf02jgj_w7w7x",
+      "dayIndex": 1,
+      "startTime": "22:30",
+      "endTime": "23:00",
+      "title": "Промпт телефон картинками",
+      "presenter": "Ксения Карюкина",
+      "note": "",
+      "category": "interactive"
+    },
+    {
+      "id": "ev_mrf04td5_446ui",
+      "dayIndex": 0,
+      "startTime": "21:30",
+      "endTime": "22:30",
+      "title": "AI-квиз",
+      "presenter": "Ксения Карюкина",
+      "note": "",
+      "category": "interactive"
+    },
+    {
+      "id": "ev_mrf07zbs_bmjut",
+      "dayIndex": 1,
+      "startTime": "11:30",
+      "endTime": "12:30",
+      "title": "ML в промышленности",
+      "presenter": "Наталья Ковальчук",
+      "note": "",
+      "category": "education"
+    },
+    {
+      "id": "ev_mrf0fryx_imz8o",
+      "dayIndex": 2,
+      "startTime": "18:00",
+      "endTime": "18:30",
+      "title": "Менторство",
+      "presenter": "Наталья Ковальчук",
+      "note": "",
+      "category": "education"
+    },
+    {
+      "id": "ev_mrf0gw96_rs54g",
+      "dayIndex": 3,
+      "startTime": "18:00",
+      "endTime": "18:45",
+      "title": "Многорукие бандиты",
+      "presenter": "Владимир Звонарев",
+      "note": "",
+      "category": "education"
+    },
+    {
+      "id": "ev_mrf0j0od_br25f",
+      "dayIndex": 0,
+      "startTime": "22:30",
+      "endTime": "23:00",
+      "title": "Китайская чайная церемония",
+      "presenter": "Иван Громов",
+      "note": "",
+      "category": "interactive"
+    },
+    {
+      "id": "ev_mrf0llrk_5iaar",
+      "dayIndex": 2,
+      "startTime": "10:30",
+      "endTime": "15:00",
+      "title": "Экскурсия",
+      "presenter": "",
+      "note": "",
+      "category": "excursion"
+    },
+    {
+      "id": "ev_mrf0mr6z_zv3my",
+      "dayIndex": 0,
+      "startTime": "20:30",
+      "endTime": "21:10",
+      "title": "Meno-Lite",
+      "presenter": "Иван Бондаренко",
+      "note": "",
+      "category": "education"
+    },
+    {
+      "id": "ev_mrf0o2yd_9r171",
+      "dayIndex": 1,
+      "startTime": "21:00",
+      "endTime": "22:20",
+      "title": "Мастер-класс по RAGU",
+      "presenter": "Иван Бондаренко",
+      "note": "",
+      "category": "education"
+    },
+    {
+      "id": "ev_mrf17xz6_g961n",
+      "dayIndex": 2,
+      "startTime": "19:30",
+      "endTime": "20:00",
+      "title": "Vibe-coding подсистемы памяти в KiloCode",
+      "presenter": "Илья Гончаров",
+      "note": "",
+      "category": "education"
+    },
+    {
+      "id": "ev_mrf19v34_skv2t",
+      "dayIndex": 3,
+      "startTime": "21:00",
+      "endTime": "22:00",
+      "title": "Защиты проектов",
+      "presenter": "",
+      "note": "",
+      "category": "education"
+    },
+    {
+      "id": "ev_mrf1aolg_uwyi5",
+      "dayIndex": 2,
+      "startTime": "20:00",
+      "endTime": "21:00",
+      "title": "Science AI",
+      "presenter": "",
+      "note": "",
+      "category": "education"
+    },
+    {
+      "id": "ev_mrf1cir4_k2mu1",
+      "dayIndex": 3,
+      "startTime": "19:00",
+      "endTime": "20:00",
+      "title": "",
+      "presenter": "Иван Комаров, Евгений Чуканов",
+      "note": "",
+      "category": "education"
+    },
+    {
+      "id": "ev_mrf1dbxx_eauh5",
+      "dayIndex": 2,
+      "startTime": "21:00",
+      "endTime": "21:30",
+      "title": "Stand Up",
+      "presenter": "",
+      "note": "",
+      "category": "education"
     }
   ]
 }

@@ -27,6 +27,11 @@
   var START_HOUR = 9;
   var END_HOUR = 23;
   var SNAP_MINUTES = 15;
+  var HOUR_HEIGHT = 56;
+  var EXPAND_FROM_HOUR = 17;
+  var EXPANDED_HOUR_HEIGHT = HOUR_HEIGHT * 2;
+  var EXPAND_FROM_MIN = (EXPAND_FROM_HOUR - START_HOUR) * 60;
+  var NORMAL_SECTION_HEIGHT = (EXPAND_FROM_HOUR - START_HOUR) * HOUR_HEIGHT;
 
   function uid() {
     return 'ev_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
@@ -45,6 +50,34 @@
 
   function snapMinutes(m) {
     return Math.round(m / SNAP_MINUTES) * SNAP_MINUTES;
+  }
+
+  function getHourHeight(hour) {
+    return hour >= EXPAND_FROM_HOUR ? EXPANDED_HOUR_HEIGHT : HOUR_HEIGHT;
+  }
+
+  function getTotalGridHeight() {
+    return NORMAL_SECTION_HEIGHT + (END_HOUR - EXPAND_FROM_HOUR) * EXPANDED_HOUR_HEIGHT;
+  }
+
+  function minutesFromGridStartToY(minFromGridStart) {
+    if (minFromGridStart <= EXPAND_FROM_MIN) {
+      return (minFromGridStart / 60) * HOUR_HEIGHT;
+    }
+    return NORMAL_SECTION_HEIGHT +
+      ((minFromGridStart - EXPAND_FROM_MIN) / 60) * EXPANDED_HOUR_HEIGHT;
+  }
+
+  function yToMinutesFromGridStart(y) {
+    if (y <= NORMAL_SECTION_HEIGHT) {
+      return (y / HOUR_HEIGHT) * 60;
+    }
+    return EXPAND_FROM_MIN +
+      ((y - NORMAL_SECTION_HEIGHT) / EXPANDED_HOUR_HEIGHT) * 60;
+  }
+
+  function minutesRangeToHeight(startMin, endMin) {
+    return minutesFromGridStartToY(endMin) - minutesFromGridStartToY(startMin);
   }
 
   function clamp(val, min, max) {
@@ -409,31 +442,38 @@
 
     var timeCol = el('div', 'camp-schedule__time-col');
     for (var h = START_HOUR; h < END_HOUR; h++) {
-      timeCol.appendChild(el('div', 'camp-schedule__time-label', String(h).padStart(2, '0') + ':00'));
+      var label = el('div', 'camp-schedule__time-label', String(h).padStart(2, '0') + ':00');
+      label.style.height = getHourHeight(h) + 'px';
+      timeCol.appendChild(label);
     }
     body.appendChild(timeCol);
 
-    var totalMinutes = (END_HOUR - START_HOUR) * 60;
-    var hourHeight = 56;
+    var gridHeight = getTotalGridHeight();
 
     this.data.days.forEach(function (day, dayIndex) {
       var col = el('div', 'camp-schedule__day-col' +
         (self.mode === 'admin' ? ' camp-schedule__day-col--admin' : ''));
       col.dataset.dayIndex = dayIndex;
-      col.style.height = ((END_HOUR - START_HOUR) * hourHeight) + 'px';
+      col.style.height = gridHeight + 'px';
 
       for (var hr = START_HOUR; hr < END_HOUR; hr++) {
         var line = el('div', 'camp-schedule__hour-line');
+        line.style.height = getHourHeight(hr) + 'px';
         line.appendChild(el('div', 'camp-schedule__hour-line--half'));
         col.appendChild(line);
       }
 
       var dayEvents = self.data.events
         .filter(function (ev) { return ev.dayIndex === dayIndex; })
-        .sort(function (a, b) { return timeToMinutes(a.startTime) - timeToMinutes(b.startTime); });
+        .sort(function (a, b) {
+          var aExc = a.category === 'excursion' ? 0 : 1;
+          var bExc = b.category === 'excursion' ? 0 : 1;
+          if (aExc !== bExc) return aExc - bExc;
+          return timeToMinutes(a.startTime) - timeToMinutes(b.startTime);
+        });
 
       dayEvents.forEach(function (ev) {
-        col.appendChild(self._buildEventEl(ev, hourHeight));
+        col.appendChild(self._buildEventEl(ev));
       });
 
       body.appendChild(col);
@@ -451,12 +491,12 @@
     return wrap;
   };
 
-  CampSchedule.prototype._buildEventEl = function (ev, hourHeight) {
+  CampSchedule.prototype._buildEventEl = function (ev) {
     var self = this;
     var startMin = timeToMinutes(ev.startTime) - START_HOUR * 60;
     var endMin = timeToMinutes(ev.endTime) - START_HOUR * 60;
-    var top = (startMin / 60) * hourHeight;
-    var height = ((endMin - startMin) / 60) * hourHeight;
+    var top = minutesFromGridStartToY(startMin);
+    var height = minutesRangeToHeight(startMin, endMin);
 
     var cat = CATEGORIES[ev.category] || CATEGORIES.education;
     var eventEl = el('div',
@@ -491,7 +531,7 @@
       handle.addEventListener('mousedown', function (e) {
         e.stopPropagation();
         e.preventDefault();
-        self._startResize(ev, e, hourHeight);
+        self._startResize(ev, e);
       });
     } else {
       eventEl.addEventListener('click', function () {
@@ -513,8 +553,7 @@
         if (e.target.closest('.camp-schedule__event')) return;
         var rect = col.getBoundingClientRect();
         var y = e.clientY - rect.top;
-        var hourHeight = 56;
-        var minutes = snapMinutes((y / hourHeight) * 60 + START_HOUR * 60);
+        var minutes = snapMinutes(yToMinutesFromGridStart(y) + START_HOUR * 60);
         minutes = clamp(minutes, START_HOUR * 60, END_HOUR * 60 - SNAP_MINUTES);
         var dayIndex = parseInt(col.dataset.dayIndex, 10);
         var startTime = minutesToTime(minutes);
@@ -534,15 +573,20 @@
     });
   };
 
-  CampSchedule.prototype._startResize = function (ev, e, hourHeight) {
+  CampSchedule.prototype._startResize = function (ev, e) {
     var self = this;
     var startY = e.clientY;
-    var origEnd = timeToMinutes(ev.endTime);
+    var origEndMin = timeToMinutes(ev.endTime) - START_HOUR * 60;
+    var origEndY = minutesFromGridStartToY(origEndMin);
 
     function onMove(me) {
       var dy = me.clientY - startY;
-      var dMin = snapMinutes((dy / hourHeight) * 60);
-      var newEnd = clamp(origEnd + dMin, timeToMinutes(ev.startTime) + SNAP_MINUTES, END_HOUR * 60);
+      var newEndMin = yToMinutesFromGridStart(origEndY + dy);
+      var newEnd = clamp(
+        snapMinutes(newEndMin) + START_HOUR * 60,
+        timeToMinutes(ev.startTime) + SNAP_MINUTES,
+        END_HOUR * 60
+      );
       ev.endTime = minutesToTime(newEnd);
       self._render();
     }
@@ -600,6 +644,13 @@
 
     var body = el('div', 'camp-schedule__modal-body');
 
+    var dayIndex = typeof ev.dayIndex === 'number'
+      ? ev.dayIndex
+      : parseInt(ev.dayIndex, 10);
+    if (isNaN(dayIndex)) dayIndex = 0;
+    dayIndex = clamp(dayIndex, 0, this.data.days.length - 1);
+    body.appendChild(this._dayField(dayIndex));
+
     var timeRow = el('div', 'camp-schedule__field-row');
     timeRow.appendChild(this._field('Время начала', 'startTime', 'time', ev.startTime));
     timeRow.appendChild(this._field('Время окончания', 'endTime', 'time', ev.endTime));
@@ -656,8 +707,17 @@
       var fields = body.querySelectorAll('[name]');
       var updated = Object.assign({}, ev);
       fields.forEach(function (f) {
-        updated[f.name] = f.value;
+        if (f.name === 'dayIndex') {
+          updated.dayIndex = parseInt(f.value, 10);
+        } else {
+          updated[f.name] = f.value;
+        }
       });
+
+      if (isNaN(updated.dayIndex) || updated.dayIndex < 0 || updated.dayIndex >= self.data.days.length) {
+        alert('Выберите день из списка');
+        return;
+      }
 
       if (timeToMinutes(updated.endTime) <= timeToMinutes(updated.startTime)) {
         alert('Время окончания должно быть позже времени начала');
@@ -696,6 +756,9 @@
     this._closeModal();
 
     var cat = CATEGORIES[ev.category] || CATEGORIES.education;
+    var dayIdx = typeof ev.dayIndex === 'number' ? ev.dayIndex : parseInt(ev.dayIndex, 10) || 0;
+    var day = this.data.days[dayIdx] || this.data.days[0];
+    var dayLabel = day.date ? day.name + ', ' + day.date : day.name;
     var overlay = el('div', 'camp-schedule__overlay');
     var modal = el('div', 'camp-schedule__modal');
 
@@ -708,6 +771,7 @@
 
     var body = el('div', 'camp-schedule__modal-body');
     body.innerHTML =
+      '<div class="camp-schedule__field"><label>День</label><p>' + escapeHtml(dayLabel) + '</p></div>' +
       '<div class="camp-schedule__field"><label>Категория</label><p>' + escapeHtml(cat.label) + '</p></div>' +
       '<div class="camp-schedule__field"><label>Время</label><p>' +
         escapeHtml(ev.startTime) + ' – ' + escapeHtml(ev.endTime) + '</p></div>' +
@@ -733,6 +797,22 @@
     overlay.addEventListener('click', function (e) {
       if (e.target === overlay) self._closeModal();
     });
+  };
+
+  CampSchedule.prototype._dayField = function (selectedIndex) {
+    var field = el('div', 'camp-schedule__field');
+    field.innerHTML = '<label>День</label>';
+    var select = el('select');
+    select.name = 'dayIndex';
+    this.data.days.forEach(function (day, i) {
+      var opt = el('option');
+      opt.value = String(i);
+      opt.textContent = day.date ? day.name + ', ' + day.date : day.name;
+      if (i === selectedIndex) opt.selected = true;
+      select.appendChild(opt);
+    });
+    field.appendChild(select);
+    return field;
   };
 
   CampSchedule.prototype._field = function (label, name, type, value) {

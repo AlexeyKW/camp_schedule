@@ -346,6 +346,10 @@
   z-index: 2;
 }
 
+.camp-schedule__event--admin.camp-schedule__event--cat-excursion:hover {
+  z-index: 1;
+}
+
 .camp-schedule__event--cat-sport {
   background: var(--cs-cat-sport-bg);
   border-left-color: var(--cs-cat-sport);
@@ -354,6 +358,7 @@
 .camp-schedule__event--cat-excursion {
   background: var(--cs-cat-excursion-bg);
   border-left-color: var(--cs-cat-excursion);
+  z-index: 0;
 }
 
 .camp-schedule__event--cat-food {
