@@ -24,14 +24,14 @@
     { name: 'Четверг',     date: '' }
   ];
 
-  var START_HOUR = 9;
+  var START_HOUR = 8;
   var END_HOUR = 23;
   var SNAP_MINUTES = 15;
   var HOUR_HEIGHT = 56;
-  var EXPAND_FROM_HOUR = 17;
-  var EXPANDED_HOUR_HEIGHT = HOUR_HEIGHT * 2;
-  var EXPAND_FROM_MIN = (EXPAND_FROM_HOUR - START_HOUR) * 60;
-  var NORMAL_SECTION_HEIGHT = (EXPAND_FROM_HOUR - START_HOUR) * HOUR_HEIGHT;
+  var EXPANDED_HOUR_RANGES = [
+    { from: START_HOUR, to: 11, multiplier: 3 },
+    { from: 17, to: END_HOUR, multiplier: 2 }
+  ];
 
   function uid() {
     return 'ev_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
@@ -52,28 +52,52 @@
     return Math.round(m / SNAP_MINUTES) * SNAP_MINUTES;
   }
 
+  function getHourHeightMultiplier(hour) {
+    for (var i = 0; i < EXPANDED_HOUR_RANGES.length; i++) {
+      var range = EXPANDED_HOUR_RANGES[i];
+      if (hour >= range.from && hour < range.to) {
+        return range.multiplier || 2;
+      }
+    }
+    return 1;
+  }
+
   function getHourHeight(hour) {
-    return hour >= EXPAND_FROM_HOUR ? EXPANDED_HOUR_HEIGHT : HOUR_HEIGHT;
+    return HOUR_HEIGHT * getHourHeightMultiplier(hour);
+  }
+
+  function hourStartY(hour) {
+    var y = 0;
+    for (var h = START_HOUR; h < hour; h++) {
+      y += getHourHeight(h);
+    }
+    return y;
   }
 
   function getTotalGridHeight() {
-    return NORMAL_SECTION_HEIGHT + (END_HOUR - EXPAND_FROM_HOUR) * EXPANDED_HOUR_HEIGHT;
+    var total = 0;
+    for (var h = START_HOUR; h < END_HOUR; h++) {
+      total += getHourHeight(h);
+    }
+    return total;
   }
 
   function minutesFromGridStartToY(minFromGridStart) {
-    if (minFromGridStart <= EXPAND_FROM_MIN) {
-      return (minFromGridStart / 60) * HOUR_HEIGHT;
-    }
-    return NORMAL_SECTION_HEIGHT +
-      ((minFromGridStart - EXPAND_FROM_MIN) / 60) * EXPANDED_HOUR_HEIGHT;
+    var hour = START_HOUR + Math.floor(minFromGridStart / 60);
+    var minInHour = minFromGridStart % 60;
+    return hourStartY(hour) + (minInHour / 60) * getHourHeight(hour);
   }
 
   function yToMinutesFromGridStart(y) {
-    if (y <= NORMAL_SECTION_HEIGHT) {
-      return (y / HOUR_HEIGHT) * 60;
+    var remaining = y;
+    for (var h = START_HOUR; h < END_HOUR; h++) {
+      var hourHeight = getHourHeight(h);
+      if (remaining <= hourHeight) {
+        return (h - START_HOUR) * 60 + (remaining / hourHeight) * 60;
+      }
+      remaining -= hourHeight;
     }
-    return EXPAND_FROM_MIN +
-      ((y - NORMAL_SECTION_HEIGHT) / EXPANDED_HOUR_HEIGHT) * 60;
+    return (END_HOUR - START_HOUR) * 60;
   }
 
   function minutesRangeToHeight(startMin, endMin) {
@@ -323,6 +347,18 @@
       this._statusEl = el('span', 'camp-schedule__save-status', '');
       bar.appendChild(this._statusEl);
     }
+
+    var exportPngBtn = el('button', 'camp-schedule__btn', 'Сохранить PNG');
+    exportPngBtn.addEventListener('click', function () {
+      self._downloadPNG(exportPngBtn);
+    });
+    bar.appendChild(exportPngBtn);
+
+    var exportPdfBtn = el('button', 'camp-schedule__btn', 'Сохранить PDF');
+    exportPdfBtn.addEventListener('click', function () {
+      self._downloadPDF(exportPdfBtn);
+    });
+    bar.appendChild(exportPdfBtn);
 
     if (this.mode === 'admin') {
       var exportBtn = el('button', 'camp-schedule__btn', 'Экспорт JSON');
@@ -850,6 +886,157 @@
     a.download = 'camp-schedule.json';
     a.click();
     URL.revokeObjectURL(a.href);
+  };
+
+  var _exportLibsPromise = null;
+
+  function loadScript(url) {
+    return new Promise(function (resolve, reject) {
+      if (document.querySelector('script[src="' + url + '"]')) {
+        resolve();
+        return;
+      }
+      var s = document.createElement('script');
+      s.src = url;
+      s.onload = resolve;
+      s.onerror = function () { reject(new Error('Не удалось загрузить ' + url)); };
+      document.head.appendChild(s);
+    });
+  }
+
+  CampSchedule.prototype._loadExportLibs = function () {
+    if (!_exportLibsPromise) {
+      _exportLibsPromise = loadScript(
+        'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js'
+      ).then(function () {
+        return loadScript(
+          'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'
+        );
+      });
+    }
+    return _exportLibsPromise;
+  };
+
+  CampSchedule.prototype._prepareExportElement = function () {
+    var legend = this._root.querySelector('.camp-schedule__legend').cloneNode(true);
+    var gridWrap = this._root.querySelector('.camp-schedule__grid-wrap').cloneNode(true);
+
+    gridWrap.querySelectorAll('.camp-schedule__resize-handle').forEach(function (node) {
+      node.remove();
+    });
+    gridWrap.querySelectorAll('.camp-schedule__empty-hint').forEach(function (node) {
+      node.remove();
+    });
+    gridWrap.querySelectorAll('.camp-schedule__day-date--placeholder').forEach(function (node) {
+      node.remove();
+    });
+    gridWrap.querySelectorAll('.camp-schedule__day-col--admin').forEach(function (node) {
+      node.classList.remove('camp-schedule__day-col--admin');
+    });
+    gridWrap.querySelectorAll('.camp-schedule__event--admin').forEach(function (node) {
+      node.classList.remove('camp-schedule__event--admin');
+      node.classList.add('camp-schedule__event--view');
+    });
+    gridWrap.querySelectorAll('.camp-schedule__day-header--editable').forEach(function (node) {
+      node.classList.remove('camp-schedule__day-header--editable');
+    });
+
+    var wrapper = el('div', 'camp-schedule camp-schedule--export');
+    wrapper.appendChild(el('div', 'camp-schedule__export-title', 'Расписание мероприятий'));
+    wrapper.appendChild(legend);
+    wrapper.appendChild(gridWrap);
+
+    wrapper.style.position = 'fixed';
+    wrapper.style.left = '-10000px';
+    wrapper.style.top = '0';
+    wrapper.style.zIndex = '-1';
+    document.body.appendChild(wrapper);
+
+    var dayCount = this.data.days.length;
+    wrapper.style.width = (52 + dayCount * 180) + 'px';
+
+    return wrapper;
+  };
+
+  CampSchedule.prototype._cleanupExportElement = function (exportEl) {
+    if (exportEl && exportEl.parentNode) {
+      exportEl.parentNode.removeChild(exportEl);
+    }
+  };
+
+  CampSchedule.prototype._captureExportCanvas = function () {
+    var self = this;
+    return this._loadExportLibs().then(function () {
+      var exportEl = self._prepareExportElement();
+      return html2canvas(exportEl, {
+        scale: 2,
+        useCORS: true,
+        logging: false,
+        backgroundColor: '#f8f9fb',
+        width: exportEl.scrollWidth,
+        height: exportEl.scrollHeight,
+        windowWidth: exportEl.scrollWidth,
+        windowHeight: exportEl.scrollHeight
+      }).then(function (canvas) {
+        self._cleanupExportElement(exportEl);
+        return canvas;
+      }).catch(function (err) {
+        self._cleanupExportElement(exportEl);
+        throw err;
+      });
+    });
+  };
+
+  CampSchedule.prototype._setExportButtonBusy = function (btn, busy, label) {
+    if (!btn) return;
+    btn.disabled = busy;
+    btn.textContent = busy ? 'Сохранение…' : label;
+  };
+
+  CampSchedule.prototype._downloadPNG = function (btn) {
+    var self = this;
+    this._setExportButtonBusy(btn, true, 'Сохранить PNG');
+    this._captureExportCanvas().then(function (canvas) {
+      return new Promise(function (resolve, reject) {
+        canvas.toBlob(function (blob) {
+          if (!blob) {
+            reject(new Error('Не удалось создать изображение'));
+            return;
+          }
+          var a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = 'camp-schedule.png';
+          a.click();
+          URL.revokeObjectURL(a.href);
+          resolve();
+        }, 'image/png');
+      });
+    }).catch(function (err) {
+      alert('Ошибка сохранения PNG: ' + err.message);
+    }).then(function () {
+      self._setExportButtonBusy(btn, false, 'Сохранить PNG');
+    });
+  };
+
+  CampSchedule.prototype._downloadPDF = function (btn) {
+    var self = this;
+    this._setExportButtonBusy(btn, true, 'Сохранить PDF');
+    this._captureExportCanvas().then(function (canvas) {
+      var imgData = canvas.toDataURL('image/png');
+      var jsPDF = window.jspdf.jsPDF;
+      var pdf = new jsPDF({
+        orientation: canvas.width >= canvas.height ? 'landscape' : 'portrait',
+        unit: 'px',
+        format: [canvas.width, canvas.height],
+        hotfixes: ['px_scaling']
+      });
+      pdf.addImage(imgData, 'PNG', 0, 0, canvas.width, canvas.height);
+      pdf.save('camp-schedule.pdf');
+    }).catch(function (err) {
+      alert('Ошибка сохранения PDF: ' + err.message);
+    }).then(function () {
+      self._setExportButtonBusy(btn, false, 'Сохранить PDF');
+    });
   };
 
   CampSchedule.prototype._triggerImport = function () {

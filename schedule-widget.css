@@ -573,6 +573,43 @@
   font-size: 13px;
 }
 
+/* Export capture (off-screen clone) */
+.camp-schedule--export {
+  overflow: visible;
+  box-shadow: none;
+}
+
+.camp-schedule--export .camp-schedule__export-title {
+  padding: 14px 16px;
+  font-weight: 600;
+  font-size: 16px;
+  background: var(--cs-surface);
+  border-bottom: 1px solid var(--cs-border);
+}
+
+.camp-schedule--export .camp-schedule__grid-wrap {
+  max-height: none;
+  overflow: visible;
+}
+
+.camp-schedule--export .camp-schedule__time-corner,
+.camp-schedule--export .camp-schedule__day-header,
+.camp-schedule--export .camp-schedule__time-col {
+  position: relative;
+  top: auto;
+  left: auto;
+  z-index: auto;
+}
+
+.camp-schedule--export .camp-schedule__resize-handle {
+  display: none;
+}
+
+.camp-schedule__btn:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
 /* Responsive */
 @media (max-width: 600px) {
   .camp-schedule {
