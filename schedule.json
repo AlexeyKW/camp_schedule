@@ -132,7 +132,7 @@
       "id": "ev_mrdnsh0g_lov8c",
       "dayIndex": 3,
       "startTime": "10:30",
-      "endTime": "15:00",
+      "endTime": "17:00",
       "title": "Экскурсия",
       "presenter": "",
       "note": "Камышлинский водопад и Семинский перевал",
@@ -143,7 +143,7 @@
       "dayIndex": 1,
       "startTime": "20:00",
       "endTime": "21:00",
-      "title": "Лекция к хакатону",
+      "title": "Экономическая оценка и продвижение проектов",
       "presenter": "Виктория Кондрашук",
       "note": "",
       "category": "education"
@@ -190,7 +190,7 @@
     },
     {
       "id": "ev_mrf04td5_446ui",
-      "dayIndex": 1,
+      "dayIndex": 2,
       "startTime": "21:30",
       "endTime": "22:30",
       "title": "AI-квиз",
@@ -230,9 +230,9 @@
     },
     {
       "id": "ev_mrf0j0od_br25f",
-      "dayIndex": 0,
-      "startTime": "22:20",
-      "endTime": "23:00",
+      "dayIndex": 1,
+      "startTime": "21:30",
+      "endTime": "22:30",
       "title": "Китайская чайная церемония",
       "presenter": "Иван Громов",
       "note": "",
@@ -242,7 +242,7 @@
       "id": "ev_mrf0llrk_5iaar",
       "dayIndex": 2,
       "startTime": "10:30",
-      "endTime": "15:00",
+      "endTime": "17:00",
       "title": "Экскурсия",
       "presenter": "",
       "note": "Квадроциклы / Канатная дорога Манжерок / Аквапарк / Поход в горы",
@@ -280,23 +280,13 @@
     },
     {
       "id": "ev_mrf1dbxx_eauh5",
-      "dayIndex": 2,
+      "dayIndex": 1,
       "startTime": "21:00",
       "endTime": "21:30",
       "title": "Stand Up",
       "presenter": "",
       "note": "",
       "category": "interactive"
-    },
-    {
-      "id": "ev_mrghug7t_7585n",
-      "dayIndex": 3,
-      "startTime": "18:30",
-      "endTime": "19:00",
-      "title": "Агенты",
-      "presenter": "Олег Юрчик",
-      "note": "",
-      "category": "education"
     },
     {
       "id": "ev_mrgkjuoy_g2b82",
@@ -311,10 +301,30 @@
     {
       "id": "ev_mrgkknus_9j6u7",
       "dayIndex": 3,
-      "startTime": "19:00",
+      "startTime": "18:30",
       "endTime": "20:30",
       "title": "Проектная работа",
       "presenter": "",
+      "note": "",
+      "category": "education"
+    },
+    {
+      "id": "ev_mrho8qd4_ebkbj",
+      "dayIndex": 3,
+      "startTime": "08:00",
+      "endTime": "09:30",
+      "title": "Йога",
+      "presenter": "Иван Комаров",
+      "note": "",
+      "category": "sport"
+    },
+    {
+      "id": "ev_mrhopcza_gowkx",
+      "dayIndex": 2,
+      "startTime": "17:30",
+      "endTime": "18:00",
+      "title": "Лучшие практики агентной разработки",
+      "presenter": "Иван Комаров, Евгений Чуканов",
       "note": "",
       "category": "education"
     }
